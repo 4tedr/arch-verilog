@@ -1,4 +1,3 @@
-
 `timescale 1ns/1ps
 `include "defines.svh"
 `include "cache_bplru.sv"
@@ -267,17 +266,17 @@ module CacheTb;
     join
     repeat(10) @(posedge clk);
 
-    $display("| replacement | hitrate | hits | accesses |");
+    $display("| replacement |  hitrate  |    hits    |  accesses  |");
     $display("| :---------- | --------: | ---------: | ----------: |");
     if (accesses_lr == 0)
-      $display("| LRU | nan%% | %0d | %0d |", hits_lr, accesses_lr);
+      $display("| LRU         |       nan%% | %10d | %10d |", hits_lr, accesses_lr);
     else
-      $display("| LRU | %3.4f%% | %10d | %10d |",
+      $display("| LRU         |  %3.4f%% | %10d | %10d |",
                real'(hits_lr) / real'(accesses_lr) * 100.0, hits_lr, accesses_lr);
     if (accesses_bp == 0)
-      $display("| bpLRU | nan%% | %0d | %0d |", hits_bp, accesses_bp);
+      $display("| bpLRU       |       nan%% | %10d | %10d |", hits_bp, accesses_bp);
     else
-      $display("| bpLRU | %3.4f%% | %10d | %10d |",
+      $display("| bpLRU       |  %3.4f%% | %10d | %10d |",
                real'(hits_bp) / real'(accesses_bp) * 100.0, hits_bp, accesses_bp);
     $finish(0);
   end

@@ -17,13 +17,13 @@ module CacheBplru (
 );
 
   localparam logic [4:0] BURST_MAX = (`CACHE_LINE_SIZE * 8 / `DATA2_BUS_LEN) - 1;
-  localparam logic [31:0] ZERO_64 = 64'd0;
-  localparam logic [31:0] INC_VAL = 64'd1;
+  localparam logic [63:0] ZERO_64 = 64'd0;
+  localparam logic [63:0] INC_VAL = 64'd1;
 
-  logic [`TAG_LEN-1:0] cache_tag [0:15][0:3];
-  logic cache_valid [0:15][0:3];
-  logic cache_dirty [0:15][0:3];
-  logic [511:0] cache_data [0:15][0:3];
+  logic [`TAG_LEN-1:0] cache_tag [0:`CACHE_SET_COUNT-1][0:`CACHE_WAY-1];
+  logic cache_valid [0:`CACHE_SET_COUNT-1][0:`CACHE_WAY-1];
+  logic cache_dirty [0:`CACHE_SET_COUNT-1][0:`CACHE_WAY-1];
+  logic [511:0] cache_data [0:`CACHE_SET_COUNT-1][0:`CACHE_WAY-1];
 
   logic [`TAG_LEN-1:0] addr_tag;
   logic [`INDEX_LEN-1:0] addr_index;
@@ -46,7 +46,7 @@ module CacheBplru (
 
   logic [4:0] mem_count;
   logic resp_count;
-  logic [3:0] mru_bits [0:15];
+  logic [`CACHE_WAY-1:0] mru_bits [0:`CACHE_SET_COUNT-1];
   
   logic [1:0] hit_way;
   logic hit;
@@ -90,9 +90,9 @@ module CacheBplru (
       data_reg <= 32'd0;
       hits <= ZERO_64;
       accesses <= ZERO_64;
-      for (int i = 0; i < 16; ++i) begin
-        mru_bits[i] <= 4'b0000;
-        for (int j = 0; j < 4; ++j) begin
+      for (int i = 0; i < `CACHE_SET_COUNT; ++i) begin
+        mru_bits[i] <= '0;
+        for (int j = 0; j < `CACHE_WAY; ++j) begin
           cache_valid[i][j] <= 1'b0;
           cache_dirty[i][j] <= 1'b0;
         end
@@ -244,7 +244,7 @@ module CacheBplru (
     data1_drv = '0;
     addr1_drv = '0;
     bus2_oe = 1'b0;
-    cmd2_drv = 3'b000;
+    cmd2_drv = `C2_NOP;
     data2_drv = '0;
     addr2_drv = '0;
 
