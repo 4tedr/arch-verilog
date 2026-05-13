@@ -1,4 +1,3 @@
-
 `timescale 1ns/1ps
 `include "defines.svh"
 `include "cache_bplru.sv"
@@ -198,16 +197,19 @@ module CacheTb;
     cpu_bus1_oe_bp <= 1'b1;
     @(posedge clk);
     cpu_addr1_bp <= {{(`ADDR1_BUS_LEN-`OFFSET_LEN){1'b0}}, addr[`OFFSET_LEN-1:0]};
+
     if (is_write_32) cpu_data1_bp <= data[31:16];
+
     @(posedge clk);
     cpu_bus1_oe_bp <= 1'b0;
     @(posedge clk);
+
     while (cmd1_bp === 3'bzzz) @(posedge clk);
+
     if (cmd == `C1_READ_32) @(posedge clk);
-    @(posedge clk);
+
     cpu_cmd1_bp   <= `C1_NOP;
     cpu_bus1_oe_bp <= 1'b1;
-    @(posedge clk);
   endtask
 
   task automatic do_request_lr(input logic [`CTR1_BUS_LEN-1:0] cmd,
@@ -220,16 +222,19 @@ module CacheTb;
     cpu_bus1_oe_lr <= 1'b1;
     @(posedge clk);
     cpu_addr1_lr <= {{(`ADDR1_BUS_LEN-`OFFSET_LEN){1'b0}}, addr[`OFFSET_LEN-1:0]};
+
     if (is_write_32) cpu_data1_lr <= data[31:16];
+
     @(posedge clk);
     cpu_bus1_oe_lr <= 1'b0;
     @(posedge clk);
+
     while (cmd1_lr === 3'bzzz) @(posedge clk);
+
     if (cmd == `C1_READ_32) @(posedge clk);
-    @(posedge clk);
+    
     cpu_cmd1_lr   <= `C1_NOP;
     cpu_bus1_oe_lr <= 1'b1;
-    @(posedge clk);
   endtask
 
   initial begin
