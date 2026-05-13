@@ -279,6 +279,6 @@ module CacheTb;
     else
       $display("| bpLRU | %3.4f%% | %10d | %10d |",
                real'(hits_bp) / real'(accesses_bp) * 100.0, hits_bp, accesses_bp);
-    $finish;
+    $finish(0);
   end
 endmodule
