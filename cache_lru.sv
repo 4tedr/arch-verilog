@@ -199,17 +199,23 @@ module CacheLru (
   end
 
   always_comb begin
+    logic [1:0] i;
     hit = 1'b0;
     hit_way = 2'b00;
-    for (int i = 0; i < `CACHE_WAY; ++i) begin
+    for (i = 2'd0; i < 2'd3; i = i + 2'd1) begin
       if (cache_valid[addr_index][i] && (cache_tag[addr_index][i] == addr_tag)) begin
         hit = 1'b1;
-        hit_way = i[1:0];
+        hit_way = i;
       end
+    end
+    if (cache_valid[addr_index][3] && (cache_tag[addr_index][3] == addr_tag)) begin
+      hit = 1'b1;
+      hit_way = 2'd3;
     end
   end
 
   always_comb begin
+    logic [1:0] i;
     victim_way = 2'd0;
     if (!cache_valid[addr_index][0]) victim_way = 2'd0;
     else if (!cache_valid[addr_index][1]) victim_way = 2'd1;
@@ -217,10 +223,12 @@ module CacheLru (
     else if (!cache_valid[addr_index][3]) victim_way = 2'd3;
     else begin
       victim_way = 2'd0;
-      for (int i = 1; i < `CACHE_WAY; ++i) begin
+      for (i = 2'd1; i < 2'd3; i = i + 2'd1) begin
         if (lru_stamp[addr_index][i] < lru_stamp[addr_index][victim_way])
-          victim_way = i[1:0];
+          victim_way = i;
       end
+      if (lru_stamp[addr_index][3] < lru_stamp[addr_index][victim_way])
+        victim_way = 2'd3;
     end
   end
 

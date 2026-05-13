@@ -200,15 +200,33 @@ module CacheBplru (
     end
   end
 
+  logic [3:0] mru_cur;
+  assign mru_cur = mru_bits[addr_index];
+
   always_comb begin
+    logic [1:0] i;
     hit = 1'b0;
     hit_way = 2'b00;
-    for (int i = 0; i < `CACHE_WAY; ++i) begin
+    for (i = 2'd0; i < 2'd3; i = i + 2'd1) begin
       if (cache_valid[addr_index][i] && (cache_tag[addr_index][i] == addr_tag)) begin
         hit = 1'b1;
-        hit_way = i[1:0];
+        hit_way = i;
       end
     end
+    if (cache_valid[addr_index][3] && (cache_tag[addr_index][3] == addr_tag)) begin
+      hit = 1'b1;
+      hit_way = 2'd3;
+    end
+  end
+
+  logic [1:0] victim_from_mru;
+  always_comb begin
+    casez (mru_cur)
+      4'b???0: victim_from_mru = 2'd0;
+      4'b??01: victim_from_mru = 2'd1;
+      4'b?011: victim_from_mru = 2'd2;
+      default: victim_from_mru = 2'd3;
+    endcase
   end
 
   always_comb begin
@@ -216,10 +234,7 @@ module CacheBplru (
     else if (!cache_valid[addr_index][1]) victim_way = 2'd1;
     else if (!cache_valid[addr_index][2]) victim_way = 2'd2;
     else if (!cache_valid[addr_index][3]) victim_way = 2'd3;
-    else if (!mru_bits[addr_index][0]) victim_way = 2'd0;
-    else if (!mru_bits[addr_index][1]) victim_way = 2'd1;
-    else if (!mru_bits[addr_index][2]) victim_way = 2'd2;
-    else victim_way = 2'd3;
+    else victim_way = victim_from_mru;
   end
 
   always_comb begin
