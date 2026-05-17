@@ -20,10 +20,10 @@ module CacheLru (
   localparam logic [63:0] ZERO_64 = 64'd0;
   localparam logic [63:0] INC_VAL = 64'd1;
 
-  logic [`TAG_LEN-1:0] cache_tag [0:15][0:3];
-  logic cache_valid [0:15][0:3];
-  logic cache_dirty [0:15][0:3];
-  logic [511:0] cache_data [0:15][0:3];
+  logic [`TAG_LEN-1:0] cache_tag [0:`CACHE_SET_COUNT-1][0:`CACHE_WAY-1];
+  logic cache_valid [0:`CACHE_SET_COUNT-1][0:`CACHE_WAY-1];
+  logic cache_dirty [0:`CACHE_SET_COUNT-1][0:`CACHE_WAY-1];
+  logic [`CACHE_LINE_SIZE*8-1:0] cache_data [0:`CACHE_SET_COUNT-1][0:`CACHE_WAY-1];
 
   logic [`TAG_LEN-1:0] addr_tag;
   logic [`INDEX_LEN-1:0] addr_index;
