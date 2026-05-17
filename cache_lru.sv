@@ -238,7 +238,7 @@ module CacheLru (
     cmd1_drv = `C1_NOP;
     data1_drv = '0;
     addr1_drv = '0;
-    bus2_oe = 1'b0;
+    bus2_oe = 1'b1;
     cmd2_drv = `C2_NOP;
     data2_drv = '0;
     addr2_drv = '0;
@@ -272,6 +272,7 @@ module CacheLru (
       end
 
       WB_WAIT: begin
+        bus2_oe = 1'b0;
         if (cmd2_is_valid) begin
           if (is_invalidate) next_state = SEND_RESPONSE;
           else next_state = ALLOC_CMD;
@@ -286,6 +287,7 @@ module CacheLru (
       end
 
       ALLOC_RECV: begin
+        bus2_oe = 1'b0;
         if (cmd2_is_valid && mem_count == BURST_MAX)
           next_state = SEND_RESPONSE;
       end
