@@ -244,7 +244,7 @@ module CacheBplru (
     data1_drv = '0;
     addr1_drv = '0;
     bus2_oe = 1'b0;
-    cmd2_drv = 3'b000;
+    cmd2_drv = `C2_NOP;
     data2_drv = '0;
     addr2_drv = '0;
 

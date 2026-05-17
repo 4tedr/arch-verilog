@@ -1,4 +1,3 @@
-
 `timescale 1ns/1ps
 `include "defines.svh"
 `include "cache_bplru.sv"
@@ -70,6 +69,7 @@ module CacheTb;
   MemStateT    mem_st_bp;
   integer      mem_cnt_bp;
   logic [10:0] mem_line_bp;
+
   logic [`CTR2_BUS_LEN-1:0]  mem_cmd2_drv_bp;
   logic [`DATA2_BUS_LEN-1:0] mem_data2_drv_bp;
   logic                      mem_bus2_oe_bp;
@@ -81,13 +81,14 @@ module CacheTb;
 
   always_ff @(posedge clk or posedge rst) begin
     if (rst) begin
-      mem_st_bp <= M_IDLE; mem_cnt_bp <= 0; mem_line_bp <= '0;
+      mem_st_bp <= M_IDLE;
+      mem_cnt_bp <= 0; mem_line_bp <= '0;
     end else begin
       case (mem_st_bp)
         M_IDLE: begin
           if (cmd2_bp == `C2_READ) begin
             mem_line_bp <= addr2_bp;
-            mem_st_bp   <= M_LAT1;
+            mem_st_bp   <= M_LAT2;
           end else if (cmd2_bp == `C2_WRITE) begin
             mem_line_bp <= addr2_bp;
             ram_bp[(addr2_bp << 5) + 0] <= data2_bp;
@@ -98,12 +99,14 @@ module CacheTb;
         M_LAT1: mem_st_bp <= M_LAT2;
         M_LAT2: begin mem_st_bp <= M_READ_TX; mem_cnt_bp <= 0; end
         M_READ_TX: begin
-          if (mem_cnt_bp == 31) begin mem_st_bp <= M_IDLE; mem_cnt_bp <= 0; end
+          if (mem_cnt_bp == 31) begin mem_st_bp <= M_IDLE;
+            mem_cnt_bp <= 0; end
           else                      mem_cnt_bp <= mem_cnt_bp + 1;
         end
         M_WRITE_RX: begin
           ram_bp[(mem_line_bp << 5) + mem_cnt_bp] <= data2_bp;
-          if (mem_cnt_bp == 31) begin mem_st_bp <= M_WLAT1; mem_cnt_bp <= 0; end
+          if (mem_cnt_bp == 31) begin mem_st_bp <= M_WLAT2; mem_cnt_bp <= 0;
+          end
           else                      mem_cnt_bp <= mem_cnt_bp + 1;
         end
         M_WLAT1: mem_st_bp <= M_WLAT2;
@@ -133,6 +136,7 @@ module CacheTb;
   logic [10:0] mem_line_lr;
   logic [`CTR2_BUS_LEN-1:0]  mem_cmd2_drv_lr;
   logic [`DATA2_BUS_LEN-1:0] mem_data2_drv_lr;
+
   logic                      mem_bus2_oe_lr;
 
   assign cmd2_lr  = mem_bus2_oe_lr ? mem_cmd2_drv_lr  : 'z;
@@ -142,13 +146,14 @@ module CacheTb;
 
   always_ff @(posedge clk or posedge rst) begin
     if (rst) begin
-      mem_st_lr <= M_IDLE; mem_cnt_lr <= 0; mem_line_lr <= '0;
+      mem_st_lr <= M_IDLE;
+      mem_cnt_lr <= 0; mem_line_lr <= '0;
     end else begin
       case (mem_st_lr)
         M_IDLE: begin
           if (cmd2_lr == `C2_READ) begin
             mem_line_lr <= addr2_lr;
-            mem_st_lr   <= M_LAT1;
+            mem_st_lr   <= M_LAT2; 
           end else if (cmd2_lr == `C2_WRITE) begin
             mem_line_lr <= addr2_lr;
             ram_lr[(addr2_lr << 5) + 0] <= data2_lr;
@@ -159,12 +164,14 @@ module CacheTb;
         M_LAT1: mem_st_lr <= M_LAT2;
         M_LAT2: begin mem_st_lr <= M_READ_TX; mem_cnt_lr <= 0; end
         M_READ_TX: begin
-          if (mem_cnt_lr == 31) begin mem_st_lr <= M_IDLE; mem_cnt_lr <= 0; end
+          if (mem_cnt_lr == 31) begin mem_st_lr <= M_IDLE;
+            mem_cnt_lr <= 0; end
           else                      mem_cnt_lr <= mem_cnt_lr + 1;
         end
         M_WRITE_RX: begin
           ram_lr[(mem_line_lr << 5) + mem_cnt_lr] <= data2_lr;
-          if (mem_cnt_lr == 31) begin mem_st_lr <= M_WLAT1; mem_cnt_lr <= 0; end
+          if (mem_cnt_lr == 31) begin mem_st_lr <= M_WLAT2; mem_cnt_lr <= 0; 
+          end
           else                      mem_cnt_lr <= mem_cnt_lr + 1;
         end
         M_WLAT1: mem_st_lr <= M_WLAT2;
@@ -257,7 +264,7 @@ module CacheTb;
         for (int y = 0; y < M; y++) begin
           for (int x = 0; x < N; x++) begin
             for (int k = 0; k < K; k++) begin
-              do_request_lr(`C1_READ_8,  BASE_A + y*K + k,        32'd0);
+              do_request_lr(`C1_READ_8,  BASE_A + y*K + k,  32'd0);
               do_request_lr(`C1_READ_16, BASE_B + (k*N + x)*2,    32'd0);
             end
             do_request_lr(`C1_WRITE_32, BASE_C + (y*N + x)*4, 32'h0);

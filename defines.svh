@@ -18,7 +18,7 @@
 `define DATA1_BUS_LEN 16
 `define DATA2_BUS_LEN 16
 `define CTR1_BUS_LEN 3
-`define CTR2_BUS_LEN 3
+`define CTR2_BUS_LEN 2
 
 `define C1_NOP 3'b000
 `define C1_READ_8 3'b001
@@ -31,9 +31,9 @@
 
 `define C1_RESPONSE 3'b001
 
-`define C2_NOP 3'b000
-`define C2_READ 3'b001
-`define C2_WRITE 3'b010
-`define C2_RESPONSE 3'b011
+`define C2_NOP 2'b00
+`define C2_READ 2'b01
+`define C2_WRITE 2'b10
+`define C2_RESPONSE 2'b11
 
 `endif
