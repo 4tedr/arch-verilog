@@ -46,7 +46,7 @@ module CacheLru (
 
   logic [4:0] mem_count;
   logic resp_count;
-  logic [31:0] lru_stamp [0:15][0:3];
+  logic [31:0] lru_stamp [0:`CACHE_SET_COUNT-1][0:`CACHE_WAY-1];
   logic [31:0] lru_clk;
 
   logic [1:0] hit_way;
@@ -92,8 +92,8 @@ module CacheLru (
       lru_clk <= 32'd0;
       hits <= ZERO_64;
       accesses <= ZERO_64;
-      for (int i = 0; i < 16; ++i) begin
-        for (int j = 0; j < 4; ++j) begin
+      for (int i = 0; i < `CACHE_SET_COUNT; ++i) begin
+        for (int j = 0; j < `CACHE_WAY; ++j) begin
           cache_valid[i][j] <= 1'b0;
           cache_dirty[i][j] <= 1'b0;
           lru_stamp[i][j] <= 32'd0;
@@ -202,15 +202,15 @@ module CacheLru (
     logic [1:0] i;
     hit = 1'b0;
     hit_way = 2'b00;
-    for (i = 2'd0; i < 2'd3; i = i + 2'd1) begin
+    for (i = 2'd0; i < `CACHE_WAY-1; i = i + 2'd1) begin
       if (cache_valid[addr_index][i] && (cache_tag[addr_index][i] == addr_tag)) begin
         hit = 1'b1;
         hit_way = i;
       end
     end
-    if (cache_valid[addr_index][3] && (cache_tag[addr_index][3] == addr_tag)) begin
+    if (cache_valid[addr_index][`CACHE_WAY-1] && (cache_tag[addr_index][`CACHE_WAY-1] == addr_tag)) begin
       hit = 1'b1;
-      hit_way = 2'd3;
+      hit_way = `CACHE_WAY-1;
     end
   end
 
@@ -220,15 +220,15 @@ module CacheLru (
     if (!cache_valid[addr_index][0]) victim_way = 2'd0;
     else if (!cache_valid[addr_index][1]) victim_way = 2'd1;
     else if (!cache_valid[addr_index][2]) victim_way = 2'd2;
-    else if (!cache_valid[addr_index][3]) victim_way = 2'd3;
+    else if (!cache_valid[addr_index][`CACHE_WAY-1]) victim_way = `CACHE_WAY-1;
     else begin
       victim_way = 2'd0;
-      for (i = 2'd1; i < 2'd3; i = i + 2'd1) begin
+      for (i = 2'd1; i < `CACHE_WAY-1; i = i + 2'd1) begin
         if (lru_stamp[addr_index][i] < lru_stamp[addr_index][victim_way])
           victim_way = i;
       end
-      if (lru_stamp[addr_index][3] < lru_stamp[addr_index][victim_way])
-        victim_way = 2'd3;
+      if (lru_stamp[addr_index][`CACHE_WAY-1] < lru_stamp[addr_index][victim_way])
+        victim_way = `CACHE_WAY-1;
     end
   end
 
